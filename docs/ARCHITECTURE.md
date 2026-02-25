@@ -5,23 +5,23 @@
 OpenCures AI is structured as a modular agentic pipeline. Each component is independently testable, replaceable, and improvable. The system is designed to run as a batch job (processing many diseases over time) rather than a real-time query engine, which keeps costs manageable and allows for careful human review of outputs.
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        OPENCURES AI                              │
-│                                                                  │
-│  ┌─────────────┐   ┌──────────────┐   ┌────────────────────┐   │
-│  │   SIGNAL    │   │   EVIDENCE   │   │     REASONING      │   │
-│  │  DETECTION  │──▶│  GATHERING   │──▶│      AGENT         │   │
-│  │   LAYER     │   │    LAYER     │   │      LAYER         │   │
-│  └─────────────┘   └──────────────┘   └────────────────────┘   │
-│         │                                        │               │
-│         ▼                                        ▼               │
-│  ┌─────────────┐                      ┌────────────────────┐   │
-│  │  KNOWLEDGE  │                      │   HYPOTHESIS DB    │   │
-│  │   GRAPHS    │                      │   + PUBLIC SITE    │   │
-│  └─────────────┘                      └────────────────────┘   │
-│                                                                  │
-│  External Data: PubMed · ClinicalTrials · FDA · DrugBank        │
-└─────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────┐
+│                        OPENCURES AI                           │
+│                                                               │
+│  ┌─────────────┐   ┌──────────────┐   ┌────────────────────┐  │
+│  │   SIGNAL    │   │   EVIDENCE   │   │     REASONING      │  │
+│  │  DETECTION  │──▶│  GATHERING   │──▶│      AGENT         │  │
+│  │   LAYER     │   │    LAYER     │   │      LAYER         │  │
+│  └─────────────┘   └──────────────┘   └────────────────────┘  │
+│         │                                        │            │
+│         ▼                                        ▼            │
+│  ┌─────────────┐                      ┌────────────────────┐  │
+│  │  KNOWLEDGE  │                      │   HYPOTHESIS DB    │  │
+│  │   GRAPHS    │                      │   + PUBLIC SITE    │  │
+│  └─────────────┘                      └────────────────────┘  │
+│                                                               │
+│  External Data: PubMed · ClinicalTrials · FDA · DrugBank      │
+└───────────────────────────────────────────────────────────────┘
 ```
 
 ---
