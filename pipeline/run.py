@@ -66,83 +66,23 @@ def main() -> None:
     result = pipeline.invoke(initial_state)
 
     # ── Print results ───────────────────────────────────────────────
-    bundles = result.get("evidence_bundles", [])
-    candidates = result.get("candidates", [])
-    items = bundles if bundles else candidates
+    from pipeline.scoring import format_hypothesis_summary
 
-    if items:
-        print(f"\n{'=' * 72}")
-        print(f"Top {len(items)} candidate drugs for: {args.disease}")
-        print(f"{'=' * 72}")
-        for i, c in enumerate(items, 1):
-            print(f"\n  #{i}  {c['drug_name']}")
-            print(f"      DrugBank ID : {c['drug_id']}")
-            print(f"      Graph score : {c['score']:.6f}")
-            print(f"      Paths found : {c['path_count']}")
-            for p in c.get("paths", []):
-                print(f"        {p}")
-
-            ev = c.get("evidence")
-            if ev is None:
-                continue
-
-            print(f"\n      {'─' * 50}")
-            print("      Evidence summary:")
-
-            # PubMed
-            papers = ev.get("pubmed", [])
-            print(f"        PubMed papers       : {len(papers)}")
-            for p in papers[:3]:
-                year_str = f" ({p['year']})" if p.get("year") else ""
-                print(f"          • {p['title'][:80]}{year_str}")
-            if len(papers) > 3:
-                print(f"          … and {len(papers) - 3} more")
-
-            # Clinical trials
-            trials = ev.get("trials", [])
-            print(f"        Clinical trials     : {len(trials)}")
-            for t in trials:
-                phase_str = ", ".join(t.get("phase", [])) or "N/A"
-                stopped = ""
-                if t.get("why_stopped"):
-                    stopped = f"  [why: {t['why_stopped'][:60]}]"
-                print(
-                    f"          • {t.get('nct_id', '?')} "
-                    f"({t.get('status', '?')}, {phase_str}){stopped}"
-                )
-
-            # FDA label
-            label = ev.get("fda_label")
-            if label:
-                moa = label.get("mechanism_of_action")
-                print(f"        FDA MoA             : {'yes' if moa else 'no'}")
-                if moa:
-                    print(f"          {moa[:120]}…" if len(moa or "") > 120 else f"          {moa}")
-            else:
-                print("        FDA MoA             : not found")
-
-            # FAERS
-            faers = ev.get("faers", [])
-            if faers:
-                top_terms = ", ".join(f["term"] for f in faers[:5])
-                print(f"        FAERS top events    : {top_terms}")
-            else:
-                print("        FAERS top events    : none")
-
-            # Flag zero-evidence candidates
-            total = len(papers) + len(trials) + (1 if label else 0)
-            if total == 0:
-                print("        ⚠  NO EVIDENCE from any source — possible name mismatch")
-
-            errs = c.get("evidence_errors", [])
-            if errs:
-                print(f"        Errors: {errs}")
-
+    hypotheses = result.get("hypotheses", [])
+    if hypotheses:
+        for i, h in enumerate(hypotheses, 1):
+            print(format_hypothesis_summary(h, i))
+        print()
     else:
-        print("\nNo candidates found.")
+        candidates = result.get("candidates", [])
+        if candidates:
+            print(f"\n{len(candidates)} candidates found but no hypotheses generated.")
+            print("(Is ANTHROPIC_API_KEY set?)")
+        else:
+            print("\nNo candidates found.")
 
     published = result.get("published_ids", [])
-    print(f"\nPublished {len(published)} hypotheses.")
+    print(f"Published {len(published)} hypotheses to database.")
 
     errors = result.get("errors", [])
     if errors:
