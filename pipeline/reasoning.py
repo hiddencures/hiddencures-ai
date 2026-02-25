@@ -55,6 +55,7 @@ class HypothesisSchema(BaseModel):
     reasoning_chain: str
     generated_at: str
     model_version: str
+    verbose_mode: bool = False
 
 
 # ── System prompt ────────────────────────────────────────────────────────
@@ -118,6 +119,25 @@ that was provided to you.
 - If evidence is sparse, say so. "Insufficient evidence to assess" is a \
 valid and valuable conclusion.
 - Do NOT be optimistic. Balanced scientific honesty is the standard.
+
+OUTPUT CONCISENESS RULES:
+Your reasoning_chain is your private scratchpad — think exhaustively, follow \
+every thread, consider contradictions. No length limit. But ALL other fields \
+must be concise and precise. A researcher reading your hypothesis should be \
+able to understand it in 2 minutes. Verbosity is not thoroughness — it is noise.
+
+Strict word limits for published fields:
+- proposed_mechanism: 2-3 sentences maximum
+- biological_plausibility: 2-3 sentences maximum
+- mechanistic_pathway: 3-5 steps, one short sentence each
+- suggested_validation: 3-4 sentences maximum
+- estimated_validation_cost: one short sentence (e.g. "$15,000-30,000 for \
+3-month academic lab study")
+- confidence_reasoning: 3-4 sentences maximum
+- novelty_assessment: 1-2 sentences maximum
+- supporting_evidence descriptions: one sentence each
+- contradicting_evidence descriptions: one sentence each
+- evidence_gaps: one sentence each
 
 Respond ONLY with a valid JSON object. No markdown fences, no commentary \
 outside the JSON."""

@@ -699,3 +699,13 @@ python -m pipeline.run --disease "glioblastoma"
 python -m pipeline.run --disease "amyotrophic lateral sclerosis" --top-k 15
 python -m pipeline.run --disease "Duchenne muscular dystrophy"
 ```
+
+---
+
+## Known Limitations & Planned Improvements
+
+### Reasoning Layer Token Usage
+The current single-call reasoning architecture sends all candidates to the
+primary model (Sonnet/Opus) for full deep reasoning, requiring up to 16,384
+output tokens per candidate. A two-call pre-filter architecture (see ROADMAP.md
+Phase 2) will significantly reduce costs at scale without affecting output quality.

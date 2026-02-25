@@ -73,6 +73,28 @@ Improve signal quality, add more data sources, and begin building scientific cre
 - [ ] Batch disease processing (run 50+ diseases sequentially)
 - [ ] Hypothesis versioning (hypotheses can be updated when new evidence emerges)
 - [ ] Expert review flagging system (high-confidence hypotheses flagged for human review)
+- [ ] **Two-call reasoning architecture for cost efficiency**
+      Currently all candidates receive a full Sonnet/Opus reasoning call regardless
+      of quality. Add a Haiku pre-filter step before the main reasoning agent:
+
+      Call 1 — Haiku pre-filter (cheap, ~$0.01/candidate):
+      Send all top-K candidates with a minimal prompt: "Does this drug have any
+      plausible biological connection to this disease? Reply with yes/no and one
+      sentence of reasoning." Filter down to top 3-4 survivors.
+
+      Call 2 — Sonnet/Opus deep reasoning (expensive, ~$0.10-0.20/candidate):
+      Send only pre-filtered candidates for full 16k token reasoning treatment.
+
+      Expected savings: 60-70% reduction in reasoning layer API costs with minimal
+      impact on hypothesis quality — candidates filtered by Haiku are typically
+      low-plausibility connections (e.g. laxatives appearing via dense graph
+      connections) that Sonnet would score low anyway.
+
+      Implementation notes:
+      - Add pipeline/prefilter.py with Haiku call and simple yes/no parser
+      - Add --skip-prefilter flag to pipeline/run.py for testing/debugging
+      - Log pre-filter decisions so filtered candidates are visible and auditable
+      - Pre-filter results should NOT be cached — they are cheap enough to rerun
 - [ ] Automated weekly pipeline runs via GitHub Actions
 - [ ] Basic public API endpoint (FastAPI) for programmatic hypothesis access
 

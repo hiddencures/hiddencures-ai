@@ -123,70 +123,121 @@ def compute_final_score(hypothesis: dict) -> float:
 
 # ── Human-readable formatter ─────────────────────────────────────────────
 
-def format_hypothesis_summary(h: dict, rank: int) -> str:
-    """Format a single hypothesis as a readable terminal block."""
-    lines: list[str] = []
+_BAR = "\u2501" * 50
+
+
+def _wrap(text: str, width: int = 60, indent: str = "") -> str:
+    """Word-wrap *text* to *width* columns with a leading *indent*."""
+    import textwrap
+
+    return "\n".join(
+        textwrap.wrap(text, width=width, initial_indent=indent,
+                      subsequent_indent=indent)
+    )
+
+
+def format_hypothesis_summary(
+    h: dict, rank: int, *, verbose: bool = False
+) -> str:
+    """Format a single hypothesis as a readable terminal block.
+
+    Default (concise) mode fits on one terminal screen.  With
+    ``verbose=True`` the full reasoning chain is appended.
+    """
     scores = h.get("_scores", {})
-    final = scores.get("final", h.get("confidence_score", 0))
+    lines: list[str] = []
 
-    lines.append(f"\n{'=' * 72}")
-    lines.append(f"  HYPOTHESIS #{rank}: {h.get('drug_name')} → {h.get('disease_name')}")
-    lines.append(f"{'=' * 72}")
+    # Header
+    lines.append(f"\n{_BAR}")
+    drug = h.get("drug_name", "?")
+    disease = h.get("disease_name", "?")
+    lines.append(f"HYPOTHESIS #{rank}: {drug} \u2192 {disease}")
+    conf = scores.get("llm_confidence", h.get("confidence_score", 0))
+    nov = scores.get("novelty", 0)
+    act = scores.get("actionability", 0)
+    lines.append(f"Confidence: {conf:.2f} | Novelty: {nov:.2f} | Actionability: {act:.2f}")
+    lines.append(_BAR)
 
-    lines.append(f"\n  Final Score: {final:.3f}")
-    if scores:
-        lines.append(
-            f"    LLM confidence: {scores.get('llm_confidence', 0):.2f}  |  "
-            f"Evidence: {scores.get('evidence_strength', 0):.2f}  |  "
-            f"Novelty: {scores.get('novelty', 0):.2f}  |  "
-            f"Actionability: {scores.get('actionability', 0):.2f}"
-        )
+    # Mechanism
+    lines.append("\nMECHANISM")
+    lines.append(_wrap(h.get("proposed_mechanism", "N/A"), indent="  "))
 
-    lines.append(f"\n  Proposed Mechanism:")
-    lines.append(f"    {h.get('proposed_mechanism', 'N/A')}")
-
+    # Pathway
     pathway = h.get("mechanistic_pathway", [])
     if pathway:
-        lines.append(f"\n  Mechanistic Pathway:")
-        for step in pathway:
-            lines.append(f"    → {step}")
+        lines.append("\nPATHWAY")
+        for i, step in enumerate(pathway, 1):
+            lines.append(f"  {i}. {step}")
 
-    lines.append(f"\n  Biological Plausibility:")
-    lines.append(f"    {h.get('biological_plausibility', 'N/A')}")
-
+    # Supporting evidence
     sup = h.get("supporting_evidence", [])
     if sup:
-        lines.append(f"\n  Supporting Evidence ({len(sup)}):")
+        lines.append("\nSUPPORTING EVIDENCE")
         for e in sup:
             strength = e.get("strength", "?")
-            lines.append(f"    [{strength}] {e.get('source', '?')}: {e.get('description', '')}")
-            if e.get("url"):
-                lines.append(f"           {e['url']}")
+            lines.append(f"  - {e.get('description', '?')} [{strength}]")
 
+    # Contradicting evidence
     con = h.get("contradicting_evidence", [])
     if con:
-        lines.append(f"\n  Contradicting Evidence ({len(con)}):")
+        lines.append("\nCONTRADICTING EVIDENCE")
         for e in con:
             strength = e.get("strength", "?")
-            lines.append(f"    [{strength}] {e.get('source', '?')}: {e.get('description', '')}")
-    else:
-        lines.append(f"\n  Contradicting Evidence: None identified")
+            lines.append(f"  - {e.get('description', '?')} [{strength}]")
 
+    # Evidence gaps
     gaps = h.get("evidence_gaps", [])
     if gaps:
-        lines.append(f"\n  Evidence Gaps:")
+        lines.append("\nEVIDENCE GAPS")
         for g in gaps:
-            lines.append(f"    • {g}")
+            lines.append(f"  - {g}")
 
-    lines.append(f"\n  Confidence Reasoning:")
-    lines.append(f"    {h.get('confidence_reasoning', 'N/A')}")
+    # Validation
+    lines.append("\nVALIDATION")
+    lines.append(_wrap(h.get("suggested_validation", "N/A"), indent="  "))
+    cost = h.get("estimated_validation_cost", "N/A")
+    lines.append(f"  Cost: {cost}")
 
-    lines.append(f"\n  Novelty Assessment:")
-    lines.append(f"    {h.get('novelty_assessment', 'N/A')}")
+    # Sources
+    record_id = h.get("_record_id", "")
+    pubmed_ids: list[str] = []
+    trial_ids: list[str] = []
+    for e in sup:
+        url = e.get("url", "") or ""
+        if "pubmed" in url:
+            pmid = url.rstrip("/").split("/")[-1]
+            if pmid and pmid not in pubmed_ids:
+                pubmed_ids.append(pmid)
+        if "clinicaltrials" in url:
+            nct = url.rstrip("/").split("/")[-1]
+            if nct and nct not in trial_ids:
+                trial_ids.append(nct)
+    for e in con:
+        url = e.get("url", "") or ""
+        if "clinicaltrials" in url:
+            nct = url.rstrip("/").split("/")[-1]
+            if nct and nct not in trial_ids:
+                trial_ids.append(nct)
 
-    lines.append(f"\n  Suggested Validation:")
-    lines.append(f"    {h.get('suggested_validation', 'N/A')}")
-    lines.append(f"    Estimated cost: {h.get('estimated_validation_cost', 'N/A')}")
+    source_parts: list[str] = []
+    if pubmed_ids:
+        source_parts.append(f"PubMed: {', '.join(pubmed_ids)}")
+    if trial_ids:
+        source_parts.append(f"Trial: {', '.join(trial_ids)}")
+    if source_parts:
+        lines.append(f"\nSOURCES")
+        lines.append(f"  {' | '.join(source_parts)}")
+
+    lines.append(_BAR)
+
+    # Verbose — append full reasoning chain
+    if verbose:
+        chain = h.get("reasoning_chain", "")
+        if chain:
+            lines.append(f"\nREASONING CHAIN (verbose)")
+            lines.append("-" * 50)
+            lines.append(chain)
+            lines.append("-" * 50)
 
     return "\n".join(lines)
 

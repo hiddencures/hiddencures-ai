@@ -38,6 +38,11 @@ def main() -> None:
         action="store_true",
         help="Bypass path-discovery cache and force fresh computation",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Include full reasoning chain in terminal output",
+    )
     args = parser.parse_args()
 
     os.environ["TOP_K_CANDIDATES"] = str(args.top_k)
@@ -71,7 +76,7 @@ def main() -> None:
     hypotheses = result.get("hypotheses", [])
     if hypotheses:
         for i, h in enumerate(hypotheses, 1):
-            print(format_hypothesis_summary(h, i))
+            print(format_hypothesis_summary(h, i, verbose=args.verbose))
         print()
     else:
         candidates = result.get("candidates", [])

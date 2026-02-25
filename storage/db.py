@@ -54,6 +54,11 @@ def save_hypothesis(record: dict) -> str:
     The *record* dict is expected to contain all fields produced by the
     scoring pipeline node.  Complex fields (lists, nested dicts) are
     serialised as JSON text into ``hypothesis_json``.
+
+    The ``reasoning_chain`` column is **always** stored regardless of the
+    verbose display flag.  It is the methodological record of how each
+    hypothesis was generated — essential for scientific transparency,
+    reproducibility audits, and future prompt-engineering diagnostics.
     """
     session = get_session()
     try:
