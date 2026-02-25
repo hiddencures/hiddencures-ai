@@ -10,19 +10,19 @@ The goal of Phase 0 is a working local pipeline that can take a disease name and
 
 **Deliverables:**
 
-- [ ] Repository initialized with folder structure and MIT license
-- [ ] `requirements.txt` with all dependencies pinned
-- [ ] `.env.example` with all required environment variables documented
-- [ ] Hetionet data download script (`scripts/download_data.py`)
-- [ ] Graph loader with fuzzy disease name matching (`pipeline/graph.py`)
-- [ ] Basic path finding and scoring (`pipeline/signal.py`)
-- [ ] PubMed API client (`pipeline/pubmed.py`)
-- [ ] ClinicalTrials.gov API client (`pipeline/trials.py`)
-- [ ] OpenFDA API client (`pipeline/fda.py`)
-- [ ] LangGraph orchestration scaffold (`agents/orchestrator.py`)
-- [ ] Claude-powered reasoning agent with structured output (`pipeline/reasoning.py`)
-- [ ] CLI runner (`pipeline/run.py`)
-- [ ] First successful end-to-end run on a test disease
+- [x] Repository initialized with folder structure and MIT license
+- [x] `requirements.txt` with all dependencies pinned
+- [x] `.env.example` with all required environment variables documented
+- [x] Hetionet data download script (`scripts/download_data.py`)
+- [x] Graph loader with fuzzy disease name matching (`pipeline/graph.py`)
+- [x] Basic path finding and scoring (`pipeline/signal.py`)
+- [x] PubMed API client (`pipeline/pubmed.py`)
+- [x] ClinicalTrials.gov API client (`pipeline/trials.py`)
+- [x] OpenFDA API client (`pipeline/fda.py`)
+- [x] LangGraph orchestration scaffold (`agents/orchestrator.py`)
+- [x] Claude-powered reasoning agent with structured output (`pipeline/reasoning.py`)
+- [x] CLI runner (`pipeline/run.py`)
+- [x] First successful end-to-end run on a test disease
 - [ ] README with setup instructions
 
 **Success criterion:** Running `python -m pipeline.run --disease "glioblastoma"` produces at least 3 hypothesis JSON objects with proposed mechanisms, evidence summaries, and confidence scores.
@@ -42,14 +42,14 @@ Extend the pipeline with persistent storage and a basic UI. This is the first sh
 
 **Deliverables:**
 
-- [ ] SQLite hypothesis database with schema (`storage/db.py`, `storage/models.py`)
+- [x] SQLite hypothesis database with schema (`storage/db.py`, `storage/models.py`)
 - [ ] Hypothesis deduplication (don't re-run already-investigated pairs)
 - [ ] Streamlit UI with two views:
   - Research interface: enter a disease, run the pipeline, view results
   - Hypothesis browser: browse and filter the stored hypothesis database
-- [ ] Hypothesis detail page with full evidence and reasoning chain
-- [ ] Basic scoring integration (confidence, novelty, actionability dimensions)
-- [ ] Error handling and logging throughout the pipeline
+- [x] Hypothesis detail page with full evidence and reasoning chain
+- [x] Basic scoring integration (confidence, novelty, actionability dimensions)
+- [x] Error handling and logging throughout the pipeline
 - [ ] GitHub repository made public
 - [ ] `CONTRIBUTING.md` and `ETHICS.md` added
 - [ ] Open Collective page created
