@@ -709,3 +709,9 @@ The current single-call reasoning architecture sends all candidates to the
 primary model (Sonnet/Opus) for full deep reasoning, requiring up to 16,384
 output tokens per candidate. A two-call pre-filter architecture (see ROADMAP.md
 Phase 2) will significantly reduce costs at scale without affecting output quality.
+
+### Drug Synonym and Related Compound Resolution
+Evidence gathering currently queries only the canonical Hetionet drug name.
+Synonyms and pharmacologically related compounds (e.g. Naloxone/Naltrexone)
+are not automatically resolved before evidence gathering, which can cause
+underscoring of valid hypotheses. See ROADMAP.md Phase 2 for the planned fix.

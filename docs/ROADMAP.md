@@ -95,6 +95,90 @@ Improve signal quality, add more data sources, and begin building scientific cre
       - Add --skip-prefilter flag to pipeline/run.py for testing/debugging
       - Log pre-filter decisions so filtered candidates are visible and auditable
       - Pre-filter results should NOT be cached — they are cheap enough to rerun
+- [ ] **Drug Synonym and Related Compound Resolution**
+
+      **Problem:** The knowledge graph stores drugs under a single canonical name
+      (e.g. "Naloxone") but the strongest clinical evidence may exist under a related
+      compound (e.g. "Naltrexone"). The reasoning agent currently receives an incomplete
+      evidence bundle because evidence gathering only queries the canonical drug name.
+      This causes valid hypotheses to be underscored — the Naloxone → Crohn's disease
+      hypothesis scored 0.38 when the correct score accounting for naltrexone evidence
+      would be 0.55–0.65.
+
+      **The fix must happen BEFORE evidence gathering**, not during reasoning. The
+      reasoning agent should receive a complete evidence bundle covering all synonyms
+      and related compounds, not discover gaps mid-reasoning.
+
+      **Correct pipeline flow after this sprint:**
+      ```
+      Signal Detection
+           ↓
+      [NEW] Synonym & Related Compound Resolution
+           ↓
+      Evidence Gathering (queries ALL synonyms and related compounds)
+           ↓
+      Reasoning Agent (receives complete evidence bundle)
+      ```
+
+      **Implementation — two complementary approaches:**
+
+      **Approach 1 — Hetionet graph traversal (implement first, free):**
+      - After signal detection identifies a candidate drug, query the knowledge graph
+        for all compounds connected via `Compound-resembles-Compound` edges
+      - Include first-degree resemblance only (direct edges, not transitive)
+      - Add these related compounds to the candidate's evidence query list
+      - Store them in the evidence bundle under a `related_compounds` field so the
+        reasoning agent knows they are related but distinct
+      - Validate this works by checking Naloxone → should surface Naltrexone via
+        resembles edge. If the edge exists in Hetionet, this is essentially free.
+
+      **Approach 2 — RxNorm API integration (implement second, authoritative):**
+      - RxNorm is NIH's gold standard drug name normalization API. Free, no auth required.
+      - API endpoint: `https://rxnav.nlm.nih.gov/REST/rxcui.json?name={drug_name}`
+      - For each candidate drug:
+        1. Resolve to RxNorm CUI (concept unique identifier)
+        2. Query related concepts: `https://rxnav.nlm.nih.gov/REST/rxcui/{cui}/related.json`
+        3. Pull synonyms, brand names, related substances, and prodrug relationships
+        4. Add all resolved names to the evidence gathering query list
+      - Also use RxNorm for drug name normalization upstream — resolving
+        "Acetylsalicylic acid" → "Aspirin" and vice versa before querying PubMed
+        and ClinicalTrials.gov will significantly improve evidence retrieval recall
+      - DrugBank cross-references should also be explored as a supplementary source
+        for prodrug and metabolite relationships (e.g. codeine → morphine)
+
+      **New data structure for evidence bundles:**
+      ```python
+      @dataclass
+      class CandidateWithSynonyms:
+          canonical_name: str          # Hetionet name e.g. "Naloxone"
+          drug_id: str                 # DrugBank ID
+          synonyms: list[str]          # e.g. ["Narcan", "Naloxone HCl"]
+          related_compounds: list[str] # e.g. ["Naltrexone", "Methylnaltrexone"]
+          relationship_source: str     # "hetionet_resembles" | "rxnorm" | "drugbank"
+          relationship_type: str       # "structural_analog" | "prodrug" | "metabolite"
+      ```
+
+      **Evidence gathering update:**
+      - PubMed: query for canonical name AND each related compound separately,
+        deduplicate by PMID, tag each result with which compound name retrieved it
+      - ClinicalTrials.gov: same approach — search for all synonyms, deduplicate by NCT ID
+      - FDA label: retrieve for canonical name, fall back to related compounds if not found
+      - Cap total evidence at reasonable limits to avoid token explosion
+        (e.g. max 15 PubMed papers total across all synonyms combined)
+
+      **Validation case:**
+      Re-run `python -m pipeline.run --disease "Crohn's disease" --top-k 5` after
+      implementation. The Naloxone hypothesis should:
+      - Show Naltrexone trials (NCT00715117, NCT00663117) in supporting evidence
+        tagged as "evidence from related compound: Naltrexone"
+      - Score 0.55–0.65 confidence rather than 0.38
+      - Explicitly state in the mechanism that the clinical evidence is from
+        naltrexone at low doses, not standard naloxone dosing
+
+      **Note on reasoning agent prompt:**
+      Add a section to the evidence bundle prompt template that lists related
+      compounds and their relationship type, so the reasoning agent can correctly
+      attribute evidence to the right compound and flag dose/formulation distinctions.
 - [ ] Automated weekly pipeline runs via GitHub Actions
 - [ ] Basic public API endpoint (FastAPI) for programmatic hypothesis access
 
