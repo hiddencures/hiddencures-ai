@@ -1,8 +1,7 @@
 """LangGraph pipeline orchestrator.
 
-Defines the five-node stateful workflow.  Nodes 3-5 (evidence, reasoning,
-scoring) are stubbed as pass-through functions until their layers are
-implemented.
+Defines the five-node stateful workflow.  Nodes 4-5 (reasoning, scoring) are
+stubbed as pass-through functions until their layers are implemented.
 """
 
 import logging
@@ -11,18 +10,13 @@ from langgraph.graph import END, StateGraph
 
 from agents.state import ResearchState
 from pipeline.context import load_disease_context
+from pipeline.evidence import gather_evidence
 from pipeline.signal import detect_signals
 
 logger = logging.getLogger(__name__)
 
 
 # ── Stub nodes (pass-through until implemented) ─────────────────────────
-
-def gather_evidence(state: ResearchState) -> ResearchState:
-    """Placeholder — evidence gathering not yet implemented."""
-    logger.info("[stub] gather_evidence: not yet implemented, passing through")
-    return {**state, "evidence_bundles": []}
-
 
 def reason_and_hypothesize(state: ResearchState) -> ResearchState:
     """Placeholder — LLM reasoning not yet implemented."""
