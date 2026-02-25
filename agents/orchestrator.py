@@ -1,36 +1,18 @@
 """LangGraph pipeline orchestrator.
 
-Defines the five-node stateful workflow.  Nodes 4-5 (reasoning, scoring) are
-stubbed as pass-through functions until their layers are implemented.
+Defines the five-node stateful workflow:
+  load_context → detect_signals → gather_evidence → reason → score_and_store
 """
-
-import logging
 
 from langgraph.graph import END, StateGraph
 
 from agents.state import ResearchState
 from pipeline.context import load_disease_context
 from pipeline.evidence import gather_evidence
+from pipeline.reasoning import reason_and_hypothesize
+from pipeline.scoring import score_and_store
 from pipeline.signal import detect_signals
 
-logger = logging.getLogger(__name__)
-
-
-# ── Stub nodes (pass-through until implemented) ─────────────────────────
-
-def reason_and_hypothesize(state: ResearchState) -> ResearchState:
-    """Placeholder — LLM reasoning not yet implemented."""
-    logger.info("[stub] reason_and_hypothesize: not yet implemented, passing through")
-    return {**state, "hypotheses": [], "reasoning_chains": []}
-
-
-def score_and_store(state: ResearchState) -> ResearchState:
-    """Placeholder — scoring / storage not yet implemented."""
-    logger.info("[stub] score_and_store: not yet implemented, passing through")
-    return {**state, "published_ids": []}
-
-
-# ── Pipeline builder ────────────────────────────────────────────────────
 
 def build_pipeline() -> object:
     """Construct and compile the LangGraph research pipeline."""
