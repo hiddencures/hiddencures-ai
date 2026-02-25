@@ -34,6 +34,9 @@ class ResearchState(TypedDict):
     # After score_and_store
     published_ids: Optional[list[str]]
 
+    # Configuration
+    use_cache: bool
+
     # Metadata
     errors: list[str]
     started_at: str

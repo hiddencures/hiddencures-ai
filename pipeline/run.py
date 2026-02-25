@@ -33,6 +33,11 @@ def main() -> None:
         default=int(os.getenv("TOP_K_CANDIDATES", "10")),
         help="Number of top candidates to return",
     )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Bypass path-discovery cache and force fresh computation",
+    )
     args = parser.parse_args()
 
     os.environ["TOP_K_CANDIDATES"] = str(args.top_k)
@@ -50,11 +55,13 @@ def main() -> None:
         "run_id": str(uuid.uuid4()),
         "errors": [],
         "started_at": datetime.now(timezone.utc).isoformat(),
+        "use_cache": not args.no_cache,
     }
 
     print(f"Starting investigation: {args.disease}")
     print(f"Run ID: {initial_state['run_id']}")
-    print(f"Top-K:  {args.top_k}\n")
+    print(f"Top-K:  {args.top_k}")
+    print(f"Cache:  {'disabled' if args.no_cache else 'enabled'}\n")
 
     result = pipeline.invoke(initial_state)
 

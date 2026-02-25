@@ -191,13 +191,39 @@ def detect_signals(state: ResearchState) -> ResearchState:
     Expands outward from the disease node to discover all simple paths
     (up to ``MAX_PATH_HOPS`` edges) that terminate at Compound nodes.
     Each compound is scored and the top-K are returned.
+
+    Results are cached to disk (keyed by disease, hops, and paths-per-drug)
+    so repeat runs for the same disease return instantly.  Pass
+    ``use_cache=False`` in state to force a fresh computation.
     """
+    from pipeline.cache import load_path_cache, save_path_cache
+
     if not state.get("disease_node_id"):
         return {**state, "candidates": []}
 
-    graph = get_graph()
     disease_node = state["disease_node_id"]
+    disease_name = state.get("disease_name", "")
     top_k = int(os.getenv("TOP_K_CANDIDATES", str(TOP_K)))
+    use_cache = state.get("use_cache", True)
+
+    # ── Cache check ──────────────────────────────────────────────────
+    if use_cache:
+        cached = load_path_cache(disease_node, MAX_PATH_HOPS, MAX_PATHS_PER_DRUG)
+        if cached is not None:
+            logger.info(
+                "Cache HIT: %s (%s) — %d candidates loaded",
+                disease_name, disease_node, len(cached),
+            )
+            selected = sorted(cached, key=lambda x: x["score"], reverse=True)[:top_k]
+            return {**state, "candidates": selected}
+
+    logger.info(
+        "Cache MISS: running path discovery for %s (%s) …",
+        disease_name, disease_node,
+    )
+
+    # ── Full path discovery ──────────────────────────────────────────
+    graph = get_graph()
 
     excluded = get_indicated_drugs(graph, disease_node)
     logger.info(
@@ -225,7 +251,6 @@ def detect_signals(state: ResearchState) -> ResearchState:
 
         drug_data = graph.nodes[drug_node]
 
-        # Pick the shortest paths for display (most informative)
         display_paths = sorted(paths, key=len)[:5]
 
         candidates.append(
@@ -240,6 +265,14 @@ def detect_signals(state: ResearchState) -> ResearchState:
         )
 
     candidates.sort(key=lambda x: x["score"], reverse=True)
+
+    # ── Save full candidate list to cache ────────────────────────────
+    if use_cache:
+        save_path_cache(
+            disease_node, MAX_PATH_HOPS, MAX_PATHS_PER_DRUG,
+            candidates, disease_name,
+        )
+
     selected = candidates[:top_k]
 
     logger.info(

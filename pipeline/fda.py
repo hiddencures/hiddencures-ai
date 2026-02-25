@@ -61,6 +61,7 @@ async def get_drug_label(drug_name: str) -> Optional[dict]:
         return None
 
     label = results[0]
+    openfda = label.get("openfda", {})
 
     def _first(field: str) -> Optional[str]:
         val = label.get(field)
@@ -68,15 +69,48 @@ async def get_drug_label(drug_name: str) -> Optional[dict]:
             return val[0]
         return val
 
+    def _join_list(field: str) -> Optional[str]:
+        val = openfda.get(field)
+        if isinstance(val, list) and val:
+            return "; ".join(val)
+        return None
+
+    moa = _first("mechanism_of_action")
+    moa_source = "structured" if moa else None
+
+    if not moa:
+        moa = _first("clinical_pharmacology")
+        if moa:
+            moa_source = "clinical_pharmacology"
+
+    if not moa:
+        moa = _first("description")
+        if moa:
+            moa_source = "description"
+
+    pharm_classes = {
+        "pharm_class_moa": _join_list("pharm_class_moa"),
+        "pharm_class_epc": _join_list("pharm_class_epc"),
+        "pharm_class_pe": _join_list("pharm_class_pe"),
+    }
+    pharm_classes = {k: v for k, v in pharm_classes.items() if v}
+
+    if not moa and pharm_classes:
+        moa = "; ".join(pharm_classes.values())
+        moa_source = "openfda_pharm_class"
+
     result = {
-        "mechanism_of_action": _first("mechanism_of_action"),
+        "mechanism_of_action": moa,
+        "moa_source": moa_source,
         "pharmacodynamics": _first("pharmacodynamics"),
         "indications": _first("indications_and_usage"),
+        "pharm_classes": pharm_classes if pharm_classes else None,
     }
     logger.info(
-        "FDA label: retrieved for %s (MoA: %s)",
+        "FDA label: retrieved for %s (MoA: %s via %s)",
         drug_name,
-        "yes" if result["mechanism_of_action"] else "no",
+        "yes" if moa else "no",
+        moa_source or "none",
     )
     return result
 
