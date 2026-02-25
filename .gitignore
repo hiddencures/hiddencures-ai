@@ -1,0 +1,11 @@
+.env
+data/hetionet/
+data/cache/
+data/*.db
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.egg-info/
+dist/
+build/

@@ -1,0 +1,155 @@
+# OpenCures AI — Cursor Rules
+
+## Project Summary
+OpenCures AI is an open-source agentic pipeline for drug repurposing research. It uses knowledge graphs, biomedical APIs, and LLM reasoning to generate hypotheses about existing drugs that might be effective for diseases they were not originally designed to treat. All outputs are published openly.
+
+## Architecture Overview
+Disease Input → Signal Detection (Knowledge Graph) → Evidence Gathering (APIs) → 
+Reasoning Agent (Claude LLM) → Scoring → Hypothesis Database → Public Site
+
+The pipeline is implemented as a LangGraph stateful workflow. Each stage is a node that accepts and returns ResearchState.
+
+---
+
+## Coding Conventions
+
+### Python Style
+- Python 3.11+
+- Black formatting (line length 88)
+- Ruff linting
+- Type hints required on all public functions
+- Docstrings required on all public functions and classes
+
+### State Management
+All pipeline nodes must follow this exact pattern:
+
+def node_name(state: ResearchState) -> ResearchState:
+    """Docstring explaining what this node does."""
+    # ... processing ...
+    return {**state, "new_field": new_value}
+
+Never mutate state in place. Always return a new dict with {**state, ...}.
+
+### Async Pattern
+All external API calls must be async:
+
+async def call_external_api(param: str) -> list:
+    async with httpx.AsyncClient() as client:
+        response = await client.get(url, timeout=10.0)
+        response.raise_for_status()
+        return response.json()
+
+Parallel calls use asyncio.gather with return_exceptions=True:
+
+results = await asyncio.gather(
+    call_pubmed(drug, disease),
+    call_trials(drug, disease),
+    call_fda(drug),
+    return_exceptions=True
+)
+
+### Error Handling
+Never let a single source failure crash the pipeline. Log errors to state:
+
+try:
+    result = await risky_call()
+except Exception as e:
+    state["errors"].append(f"Source failed: {str(e)}")
+    result = []
+
+### Identifiers
+- Drugs: DrugBank IDs as canonical (DB00001 format)
+- Diseases: Disease Ontology IDs as canonical (DOID:1234 format)
+- Genes: Entrez Gene IDs as canonical (integer)
+- Timestamps: UTC, ISO 8601 format always
+
+### Pydantic Models
+Use Pydantic for all structured data that crosses API or storage boundaries.
+
+---
+
+## Data Sources Quick Reference
+
+| Source | Python Package | Auth |
+|--------|---------------|------|
+| Hetionet | NetworkX (local file) | None |
+| PubMed | biopython (Entrez) | NCBI_EMAIL + optional API key |
+| ClinicalTrials.gov | httpx (REST API) | None |
+| OpenFDA | httpx (REST API) | Optional API key |
+| DrugBank | Local CSV download | Registration required |
+| ChEMBL | chembl_webresource_client | None |
+
+Environment variables are in .env (never committed). See .env.example.
+
+---
+
+## LLM Usage
+
+We use Anthropic Claude (claude-sonnet-4-6) for the reasoning step only.
+
+import anthropic
+client = anthropic.Anthropic()  # uses ANTHROPIC_API_KEY from env
+
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=4096,
+    system=SYSTEM_PROMPT,
+    messages=[{"role": "user", "content": prompt}]
+)
+
+Always request structured JSON output. Always parse with a Pydantic model. Never trust free-text LLM output without validation.
+
+---
+
+## Testing Patterns
+
+Unit tests mock all external calls. Integration tests are marked @pytest.mark.integration.
+
+Known-good repurposing signals for pipeline validation:
+- metformin → colorectal cancer (should be detected)
+- aspirin → colorectal cancer prevention (should be detected)
+- sildenafil → pulmonary hypertension (should be excluded as already indicated)
+
+---
+
+## File Structure
+pipeline/          - Core pipeline stages (signal, evidence, reasoning, scoring)
+agents/            - LangGraph orchestration and state definition
+storage/           - Database models and operations
+app/               - Streamlit UI
+scripts/           - Utility scripts (download data, init db, validate)
+tests/unit/        - Unit tests
+tests/integration/ - Integration tests
+data/hetionet/     - Downloaded graph data (gitignored)
+data/cache/        - API response cache (gitignored)
+docs/              - All documentation
+
+---
+
+## What NOT to Do
+- Never commit API keys or .env files
+- Never make blocking synchronous HTTP calls inside async functions
+- Never let an exception from one data source propagate and kill the pipeline
+- Never store patient data or personally identifiable information
+- Never publish hypotheses that haven't been scored
+- Never use hardcoded drug or disease names in non-test code
+- Never make more than 3 PubMed requests/second without an API key
+
+---
+
+## Hypothesis Quality Standards
+- The LLM MUST be asked to provide contradicting evidence, not just supporting
+- The LLM MUST explain the confidence score, not just assign one
+- The LLM MUST say "evidence is absent" rather than speculate when literature is sparse
+- Never instruct the model to be "optimistic" — balanced honesty is the standard
+
+---
+
+## Useful Commands
+python -m pipeline.run --disease "glioblastoma"
+python scripts/search_diseases.py "your term"
+python scripts/validate_pipeline.py
+streamlit run app/streamlit_app.py
+pytest tests/unit/ -v
+pytest tests/integration/ -v -m integration
+black . && ruff check .
