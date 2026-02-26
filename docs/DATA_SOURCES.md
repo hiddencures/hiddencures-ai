@@ -1,4 +1,4 @@
-# Data Sources — OpenCures AI
+# Data Sources — HiddenCures
 
 A detailed guide to every open dataset and API used in the pipeline, including access instructions, data quality notes, and how each source is used in the system.
 

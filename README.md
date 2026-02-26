@@ -1,4 +1,4 @@
-# OpenCures AI — Drug Repurposing Intelligence Engine
+# HiddenCures — Drug Repurposing Intelligence Engine
 
 > **Finding cures hiding in plain sight — openly, transparently, for everyone.**
 
@@ -10,7 +10,7 @@
 
 ## What Is This?
 
-**OpenCures AI** is an open-source agentic AI pipeline that systematically searches for drug repurposing opportunities — existing, approved, often inexpensive drugs that may be effective against diseases they were never designed to treat.
+**HiddenCures** is an open-source agentic AI pipeline that systematically searches for drug repurposing opportunities — existing, approved, often inexpensive drugs that may be effective against diseases they were never designed to treat.
 
 Every hypothesis the system generates is published openly. All code is open source. All findings are free to use by researchers, clinicians, patient advocates, or anyone who wants to act on them.
 
@@ -67,8 +67,8 @@ Full architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ```bash
 # Clone the repo
-git clone https://github.com/your-org/opencures-ai.git
-cd opencures-ai
+git clone https://github.com/your-org/hiddencures-ai.git
+cd hiddencures-ai
 
 # Set up environment
 python -m venv venv
@@ -93,7 +93,7 @@ streamlit run app/streamlit_app.py
 
 ## ⚠️ Important Disclaimer
 
-**OpenCures AI generates computational research hypotheses for evaluation by qualified scientists and medical professionals. These outputs are NOT medical advice and should NOT be used to make clinical decisions. All hypotheses require rigorous experimental validation before any clinical application.**
+**HiddenCures generates computational research hypotheses for evaluation by qualified scientists and medical professionals. These outputs are NOT medical advice and should NOT be used to make clinical decisions. All hypotheses require rigorous experimental validation before any clinical application.**
 
 ---
 

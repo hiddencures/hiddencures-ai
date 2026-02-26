@@ -1,12 +1,12 @@
-# Ethics & Responsible AI — OpenCures AI
+# Ethics & Responsible AI — HiddenCures
 
-This document outlines the ethical principles, limitations, and responsible use guidelines for OpenCures AI. It is not an afterthought — it is a core part of the project's design.
+This document outlines the ethical principles, limitations, and responsible use guidelines for HiddenCures. It is not an afterthought — it is a core part of the project's design.
 
 ---
 
 ## What This System Is
 
-OpenCures AI is a computational hypothesis generation tool. It identifies statistical and biological connections between existing drugs and diseases in publicly available data, and uses AI reasoning to articulate those connections as structured research hypotheses.
+HiddenCures is a computational hypothesis generation tool. It identifies statistical and biological connections between existing drugs and diseases in publicly available data, and uses AI reasoning to articulate those connections as structured research hypotheses.
 
 **The output is a starting point for scientific investigation, not a conclusion.**
 

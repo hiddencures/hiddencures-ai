@@ -1,6 +1,6 @@
-# Setup Guide — OpenCures AI
+# Setup Guide — HiddenCures
 
-Complete guide to getting OpenCures AI running locally for development.
+Complete guide to getting HiddenCures running locally for development.
 
 ---
 
@@ -18,8 +18,8 @@ Complete guide to getting OpenCures AI running locally for development.
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/opencures-ai.git
-cd opencures-ai
+git clone https://github.com/your-org/hiddencures.git
+cd hiddencures
 
 # Create a virtual environment
 python -m venv venv
@@ -172,7 +172,7 @@ python scripts/validate_pipeline.py
 Add this to your `.cursorrules` file at the project root:
 
 ```
-This is OpenCures AI — an open-source agentic pipeline for drug repurposing research.
+This is HiddenCures — an open-source agentic pipeline for drug repurposing research.
 
 Key conventions:
 - All pipeline nodes must accept and return ResearchState (TypedDict)
@@ -249,7 +249,7 @@ This can happen for rare diseases with limited literature. Try a more common dis
 ## Project Structure Reference
 
 ```
-opencures-ai/
+hiddencures/
 ├── README.md
 ├── requirements.txt
 ├── .env.example

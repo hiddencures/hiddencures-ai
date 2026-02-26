@@ -1,4 +1,4 @@
-# Contributing to OpenCures AI
+# Contributing to HiddenCures
 
 Thank you for your interest in contributing. This project exists because of people who believe that open science, patient advocacy, and AI can combine to do something genuinely good. Every contribution matters.
 
@@ -28,7 +28,7 @@ Share the project with researchers, patient advocates, rare disease foundations,
 ### Getting Started
 
 1. Read [SETUP.md](docs/SETUP.md) to get the project running locally
-2. Browse [GitHub Issues](https://github.com/your-org/opencures-ai/issues) for open tasks
+2. Browse [GitHub Issues](https://github.com/your-org/hiddencures/issues) for open tasks
 3. Comment on an issue to express interest before starting work (avoids duplicated effort)
 4. Fork the repo and create a branch for your work
 5. Submit a Pull Request when ready
@@ -149,4 +149,4 @@ All contributors are credited in the repository. If your contribution leads to a
 
 ## Questions?
 
-Start a thread in [GitHub Discussions](https://github.com/your-org/opencures-ai/discussions). We're happy to help you find a way to contribute that matches your skills and interests.
+Start a thread in [GitHub Discussions](https://github.com/your-org/hiddencures/discussions). We're happy to help you find a way to contribute that matches your skills and interests.

@@ -1,4 +1,4 @@
-"""CLI entry point for the OpenCures AI repurposing pipeline.
+"""CLI entry point for the HiddenCures repurposing pipeline.
 
 Usage::
 
@@ -22,7 +22,7 @@ load_dotenv()
 def main() -> None:
     """Parse arguments and invoke the pipeline."""
     parser = argparse.ArgumentParser(
-        description="Run OpenCures AI repurposing pipeline"
+        description="Run HiddenCures repurposing pipeline"
     )
     parser.add_argument(
         "--disease", required=True, help="Disease name to investigate"

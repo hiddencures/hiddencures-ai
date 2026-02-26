@@ -1,4 +1,4 @@
-# Vision — OpenCures AI
+# Vision — HiddenCures
 
 ## The Problem We're Solving
 
@@ -62,7 +62,7 @@ In the near term: a working proof of concept that produces plausible, well-reaso
 
 In the medium term: a public hypothesis database with dozens of entries, active engagement from researchers who are investigating leads, and a sustainable donation model covering compute costs.
 
-In the long term: a documented case where an OpenCures AI hypothesis contributed to a successful validation study or clinical trial. One confirmed repurposing opportunity that improves patient outcomes, discovered because we lowered the cost of asking the question.
+In the long term: a documented case where an HiddenCures hypothesis contributed to a successful validation study or clinical trial. One confirmed repurposing opportunity that improves patient outcomes, discovered because we lowered the cost of asking the question.
 
 That would be enough. More would be extraordinary.
 
