@@ -1,4 +1,4 @@
-# OpenCures AI — Python Dependencies
+# HiddenCures — Python Dependencies
 
 # Core
 python-dotenv>=1.0.0

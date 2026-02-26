@@ -1,4 +1,4 @@
-# Roadmap — OpenCures AI
+# Roadmap — HiddenCures
 
 Development phases from proof of concept to a sustainable public research platform.
 

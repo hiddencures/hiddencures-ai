@@ -1,7 +1,7 @@
-# OpenCures AI — Cursor Rules
+# HiddenCures — Cursor Rules
 
 ## Project Summary
-OpenCures AI is an open-source agentic pipeline for drug repurposing research. It uses knowledge graphs, biomedical APIs, and LLM reasoning to generate hypotheses about existing drugs that might be effective for diseases they were not originally designed to treat. All outputs are published openly.
+HiddenCures is an open-source agentic pipeline for drug repurposing research. It uses knowledge graphs, biomedical APIs, and LLM reasoning to generate hypotheses about existing drugs that might be effective for diseases they were not originally designed to treat. All outputs are published openly.
 
 ## Architecture Overview
 Disease Input → Signal Detection (Knowledge Graph) → Evidence Gathering (APIs) → 

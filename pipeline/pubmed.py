@@ -22,7 +22,7 @@ from pipeline.name_utils import disease_query_variants
 
 logger = logging.getLogger(__name__)
 
-Entrez.email = os.getenv("NCBI_EMAIL", "research@opencures.ai")
+Entrez.email = os.getenv("NCBI_EMAIL", "research@hiddencures.org")
 Entrez.api_key = os.getenv("NCBI_API_KEY") or None
 
 # 10 req/s with key, 3 req/s without — use semaphore to enforce

@@ -1,4 +1,4 @@
-# Pipeline Design — OpenCures AI
+# Pipeline Design — HiddenCures
 
 Detailed technical specification for the agentic pipeline. This document is intended to guide implementation in Cursor.
 
@@ -570,7 +570,7 @@ def score_and_store(state: ResearchState) -> ResearchState:
 from Bio import Entrez
 import os
 
-Entrez.email = os.getenv("NCBI_EMAIL", "research@opencures.ai")
+Entrez.email = os.getenv("NCBI_EMAIL", "research@hiddencures.org")
 Entrez.api_key = os.getenv("NCBI_API_KEY")  # optional, increases rate limit
 
 async def search_pubmed(drug: str, disease: str, max_results: int = 10) -> list:
@@ -666,7 +666,7 @@ from datetime import datetime
 from agents.orchestrator import build_pipeline
 
 def main():
-    parser = argparse.ArgumentParser(description="Run OpenCures AI repurposing pipeline")
+    parser = argparse.ArgumentParser(description="Run HiddenCures repurposing pipeline")
     parser.add_argument("--disease", required=True, help="Disease name to investigate")
     parser.add_argument("--top-k", type=int, default=10, help="Number of candidates")
     args = parser.parse_args()

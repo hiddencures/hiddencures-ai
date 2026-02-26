@@ -1,3 +1,3 @@
-"""OpenCures AI pipeline package."""
+"""HiddenCures pipeline package."""
 
 VERSION = "0.1.0"
